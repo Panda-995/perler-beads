@@ -5,7 +5,10 @@ const withPWA = require("next-pwa")({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === "development",
-  buildExcludes: [/middleware-manifest\.json$/],
+  buildExcludes: [
+    /middleware-manifest\.json$/,
+    /app-build-manifest\.json$/,
+  ],
   runtimeCaching: [
     {
       urlPattern: /^https?.*/,
@@ -22,7 +25,10 @@ const withPWA = require("next-pwa")({
 });
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // This app is fully client-side, so the NAS image can serve static files only.
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
 };
 
 export default withPWA(nextConfig);
