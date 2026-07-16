@@ -6,7 +6,7 @@
 
 | NAS / 主机 | 容器 | 协议 | 用途 |
 |---|---|---|---|
-| `${PERLER_BEADS_PORT:-3000}` | `3000` | TCP | Web 页面、静态资源和 PWA 文件 |
+| `3000` | `3000` | TCP | Web 页面、静态资源和 PWA 文件 |
 
 默认配置等价于：
 
@@ -15,7 +15,7 @@
 ```
 
 - 局域网访问地址：`http://NAS_IP:3000`
-- 如果 NAS 的 `3000` 已被占用，把 `.env` 中的 `PERLER_BEADS_PORT` 改成其他空闲端口，例如 `8088`；此时访问 `http://NAS_IP:8088`。
+- 如果 NAS 的 `3000` 已被占用，把 Compose 中的 `"3000:3000"` 改成 `"8088:3000"`；此时访问 `http://NAS_IP:8088`。
 - 容器内部端口固定为 `3000`，一般不要修改。
 - 不需要任何 UDP 端口。
 - 仓库根目录原有的 `server.js` 是未被 `npm start` 使用的本地自签名 HTTPS 开发服务，硬编码为 `3001`。生产镜像不会运行它，因此不要映射 `3001`。
@@ -47,13 +47,7 @@ ghcr.io/panda-995/perler-beads:latest
 
 该镜像同时包含 `linux/amd64` 和 `linux/arm64`，适用于常见的 x86-64 和 ARM64 NAS。工作流也支持在 GitHub Actions 页面手动运行。
 
-如果 GHCR 包保持私有，NAS 首次拉取前先登录镜像仓库：
-
-```bash
-docker login ghcr.io -u Panda-995
-```
-
-在密码提示处输入一个仅含 `read:packages` 权限的 GitHub 令牌。登录信息由 NAS 的 Docker 凭据存储管理，不需要写入 `.env` 或 Compose 文件；不要把令牌提交到仓库。
+镜像已经公开，NAS 无需登录 GHCR 即可拉取。
 
 ## 命令行部署
 
@@ -65,10 +59,9 @@ git clone https://github.com/Panda-995/perler-beads.git
 cd perler-beads
 ```
 
-复制端口配置并拉取自动构建的 `latest` 镜像：
+拉取自动构建的 `latest` 镜像并启动：
 
 ```bash
-cp .env.example .env
 docker compose pull
 docker compose up -d
 ```
@@ -90,7 +83,7 @@ docker compose logs -f --tail=100 perler-beads
 
 1. 把个人仓库克隆或下载到 NAS。
 2. 新建“项目”或“应用”，选择项目根目录中的 `docker-compose.yml`。
-3. 如需更改端口，在同一目录创建 `.env`，内容参考 `.env.example`。
+3. 如需更改端口，直接修改 Compose 中 `ports` 左侧的主机端口。
 4. 拉取镜像并启动项目。
 5. 确认容器健康检查正常，再配置反向代理。
 
@@ -106,7 +99,7 @@ https://beads.example.com:443  ->  http://127.0.0.1:3000
 
 建议：
 
-- 仅通过反向代理开放时，把 `.env` 改成 `PERLER_BEADS_BIND=127.0.0.1`。
+- 仅通过反向代理开放时，把 Compose 中的端口映射改为 `"127.0.0.1:3000:3000"`。
 - 证书由 NAS 证书管理器维护，不要向容器挂载 `certificates` 目录。
 - 使用独立域名或子域名并代理到站点根路径；PWA 资源以 `/` 为根，不建议放在 `/perler-beads/` 这类子路径。
 - 如果保留 `0.0.0.0` 供局域网直连，请用 NAS 防火墙限制来源，不要把 `3000` 端口直接转发到公网。
@@ -145,7 +138,6 @@ docker compose down
 | `Dockerfile` | Next.js 静态构建 + Nginx 最小运行镜像 |
 | `nginx.conf` | 静态路由、PWA 缓存策略、健康端点和安全响应头 |
 | `docker-compose.yml` | NAS 端口、重启策略、只读文件系统和安全选项 |
-| `.env.example` | 主机监听地址与端口示例 |
 | `.dockerignore` | 缩小构建上下文，排除本地缓存、环境文件和证书 |
 | `next.config.ts` | 开启静态导出、尾斜杠路由和无服务端图片优化 |
 | `.github/workflows/docker-publish.yml` | 自动构建 `amd64/arm64` 镜像并发布 `latest` 标签 |

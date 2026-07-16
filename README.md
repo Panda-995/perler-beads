@@ -44,14 +44,13 @@ npm run dev
 仓库已提供静态多阶段 `Dockerfile`、`docker-compose.yml`、健康检查和非 root 运行配置。NAS 可直接拉取自动构建的 `amd64/arm64` 镜像：
 
 ```bash
-cp .env.example .env
 docker compose pull
 docker compose up -d
 ```
 
 镜像地址：`ghcr.io/panda-995/perler-beads:latest`。如需从当前源码本地构建，运行 `docker compose up -d --build`。
 
-如果 GHCR 包保持私有，NAS 首次拉取前先运行 `docker login ghcr.io -u Panda-995`，并在密码提示处输入仅含 `read:packages` 权限的 GitHub 令牌。
+镜像已经公开，无需登录 GHCR。
 
 默认访问 `http://NAS_IP:3000`。
 

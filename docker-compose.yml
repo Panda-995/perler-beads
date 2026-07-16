@@ -8,7 +8,8 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      - "${PERLER_BEADS_BIND:-0.0.0.0}:${PERLER_BEADS_PORT:-3000}:3000"
+      # Change the host-side port if 3000 is occupied, for example "8088:3000".
+      - "3000:3000"
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
